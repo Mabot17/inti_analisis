@@ -1,0 +1,609 @@
+
+Trying metrics ['impressions', 'reach', 'video_views'] for media 18068911265128575, status code: 400
+Error response: {"error":{"message":"metric[2] must be one of the following values: impressions, shares, comments, plays, likes, saved, replies, total_interactions, navigation, follows, profile_visits, profile_activity, reach, ig_reels_video_view_total_time, ig_reels_avg_watch_time, clips_replays_count, ig_reels_aggregated_all_plays_count, views, thread_replies, reposts, quotes, thread_shares, content_views, threads_views, threads_media_clicks","type":"IGApiException","code":100,"fbtrace_id":"Ap71q_qhJCQ2QVd1cGku3-L"}}
+Trying metrics ['impressions', 'reach'] for media 18068911265128575, status code: 400
+
+📹 Analyzing reel: 18068911265128575
+Trying metrics ['impressions', 'reach', 'views'] for media 18068911265128575, status code: 400
+Error response: {"error":{"message":"The Media Insights API does not support the impressions metric for this media product type.","type":"IGApiException","code":100,"fbtrace_id":"Aw3-xEwlhpxZtJIfHfTBtte"}}
+Trying metrics ['impressions', 'reach', 'plays'] for media 18068911265128575, status code: 400
+Error response: {"error":{"message":"The Media Insights API does not support the impressions, plays metric for this media product type.","type":"IGApiException","code":100,"fbtrace_id":"AHsaBu9L0ILRoZC4-vr-_fA"}}
+Trying metrics ['impressions', 'reach'] for media 18068911265128575, status code: 400
+Error response: {"error":{"message":"The Media Insights API does not support the impressions metric for this media product type.","type":"IGApiException","code":100,"fbtrace_id":"A7Z9ogGs9rIJ1uJpaqP8kf8"}}
+Trying metrics ['views'] for media 18068911265128575, status code: 200
+
+
+Izin dan Fitur
+Level Akses
+​
+Panggilan API
+​
+Status
+Tindakan
+​
+Meta oEmbed Read
+Dengan fitur Meta oEmbed Read , aplikasi Anda bisa mendapatkan sematan HTML dan metadata dasar untuk halaman, postingan, serta video Facebook dan Instagram publik.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_manage_upcoming_events
+The instagram_manage_upcoming_events permission allows an app to read, create, and update upcoming events on behalf of Instagram accounts administered by people using the app.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_business_manage_messages
+Izin instagram_business_manage_messages memungkinkan aplikasi mengakses pesan di akun profesional Instagram.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_business_manage_comments
+Izin instagram_business_manage_comments memungkinkan aplikasi untuk mengakses komentar di akun profesional Instagram serta postingan publik dan Instagram Stories yang menandai atau menyebut akun itu dalam komentar.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_branded_content_ads_brand
+Izin instagram_branded_content_ads_brand memungkinkan aplikasi dapat membaca postingan Instagram di mana akun Instagram pengguna aplikasi ditandai sebagai mitra berbayar, dan pengguna aplikasi dapat membaca, meminta, dan mencabut izin untuk menjalankan Iklan Kemitraan.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_manage_events
+The instagram_manage_events permission allows an app permission to log events (e.g., purchase, add-to-cart, leads) on behalf of Instagram accounts administered by the app’s users.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_branded_content_brand
+Izin instagram_branded_content_brand memungkinkan aplikasi Anda untuk menambahkan, menghapus, dan melihat kreator dari daftar kreator yang disetujui oleh merek tertentu.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_branded_content_creator
+Izin instagram_branded_content_creator memungkinkan aplikasi Anda membaca dan mengubah status promosi konten khusus kreator.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+email
+Dengan izin email , aplikasi Anda dapat membaca alamat email utama seseorang.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Perlu verifikasi
+Business Asset User Profile Access
+Fitur Akses Profil Pengguna Aset Bisnis memungkinkan aplikasi Anda membaca Kolom Pengguna agar pengguna bisa berinteraksi dengan aset bisnis Anda, seperti id, ids_for_business, nama, dan gambar.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+pages_manage_metadata
+Dengan izin pages_manage_metadata , aplikasi Anda dapat berlangganan dan menerima webhook tentang aktivitas di Halaman, dan memperbarui pengaturan di Halaman.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+commerce_account_read_settings
+Dengan izin commerce_account_read_settings , aplikasi Anda dapat membaca pengaturan akun perdagangan.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+public_profile
+Izin public_profile mengizinkan aplikasi untuk membaca Kolom Profil Publik Default pada node Pengguna . Izin ini secara otomatis diberikan ke semua aplikasi.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Perlu verifikasi
+pages_user_locale
+Dengan izin pages_user_locale , aplikasi Anda dapat mengakses locale pengguna melalui Halaman yang terhubung dengan aplikasi Anda.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+pages_user_timezone
+Izin pages_user_timezone memberi aplikasi Anda akses ke zona waktu pengguna melalui Halaman yang terhubung dengan aplikasi Anda.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+Page Mentions
+Dengan fitur Penyebutan Halaman , aplikasi Anda dapat menyebutkan Halaman Facebook saat menerbitkan postingan di Halaman yang dikelola oleh aplikasi Anda.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+commerce_account_read_reports
+Dengan izin commerce_account_read_reports , aplikasi Anda dapat membaca data pelaporan keuangan untuk membuat pajak bea cukai, rekonsiliasi tunai, dan laporan penggantian untuk akun perdagangan.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Live Video API
+Fitur Live Video API memungkinkan aplikasi untuk mengelola video siaran langsung ke Halaman, Grup, dan linimasa Pengguna jika dipadukan dengan izin pencocokan yang tepat.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+Page Public Content Access
+Fitur Akses Konten Publik Halaman memungkinkan aplikasi Anda mengakses Pages Search API dan membaca data publik untuk Halaman yang tidak memiliki izin pages_read_engagement dan izin pages_read_user_content . Data yang dapat dibaca meliputi metadata bisnis, komentar publik, dan postingan.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+commerce_account_manage_orders
+Dengan izin commerce_account manage_orders , aplikasi Anda dapat membaca dan memperbarui pesanan akun perdagangan.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+manage_fundraisers
+The manage_fundraisers permission allows an app to create, update, and read a fundraiser and its donations on behalf of a user.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_shopping_tag_products
+Izin instagram_shopping_tag_products memungkinkan sebuah aplikasi untuk menandai media Instagram dengan label produk dan mengajukan banding untuk penolakan produk.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+Human Agent
+Fitur Agen Manusia memungkinkan aplikasi Anda untuk menjadikan agen manusia membalas pesan pengguna menggunakan tanda human_agent dalam 7 hari dari pesan pengguna.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+user_messenger_contact
+The user_messenger_contact permission allows a business to contact a person via Messenger upon their approval or initiation of a chat thread with the business's Page.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_manage_comments
+Dengan izin instagram_manage_comments , aplikasi Anda dapat membuat, menghapus, dan menyembunyikan komentar atas nama akun Instagram yang ditautkan ke suatu Halaman. Aplikasi Anda juga dapat membaca dan menanggapi media dan komentar publik yang menandai bisnis atau @menyebut bisnis.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+pages_messaging
+Dengan izin pages_messaging , aplikasi Anda dapat mengelola dan mengakses percakapan Halaman di Messenger.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_manage_messages
+Dengan izin instagram_manage_messages , pengguna bisnis dapat membaca dan menanggapi pesan Instagram Direct.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+commerce_account_read_orders
+Dengan izin commerce_account_read_orders , aplikasi Anda dapat membaca pesanan akun perdagangan.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Instagram Public Content Access
+Dengan fitur Akses Konten Publik Instagram , aplikasi Anda dapat mengakses endpoint Pencarian Tagar Instagram Graph API.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+Ads Management Standard Access
+Dengan fitur Akses Standar Manajemen Iklan , aplikasi Anda dapat mengakses Marketing API.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+Page Public Metadata Access
+Akses Metadata Publik Halaman memberi aplikasi Anda akses ke Pages Search API dan untuk membaca data publik untuk Halaman yang Anda tidak memiliki izin pages_read_engagement dan izin pages_read_user_content . Penggunaan yang diizinkan untuk fitur ini adalah menganalisis interaksi dengan Halaman publik dengan melihat jumlah Suka dan pengikut, atau informasi Halaman Tentang yang dibaca publik dari beberapa halaman yang berbeda. Anda juga dapat menggunakan izin ini untuk meminta wawasan analitik guna menyempurnakan aplikasi Anda dan untuk tujuan pemasaran atau periklanan, melalui penggunaan informasi agregat dan yang tidak dapat diidentifikasi atau anonim (asalkan data tersebut tidak dapat diidentifikasi kembali).
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+pages_user_gender
+Dengan izin pages_user_gender , aplikasi Anda dapat mengakses jenis kelamin pengguna melalui Halaman yang terhubung dengan aplikasi Anda.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+Aplikasi Anda hanya memerlukan akses lanjutan ke izin dan fitur berikut jika bisnis Anda menyediakan layanan Penyedia Layanan Teknologi. Verifikasi bisnis dan verifikasi akses diperlukan. Pelajari tentang verifikasi akses | Pelajari tentang Penyedia Layanan Teknologi
+​
+Cari izin dan fitur
+Izin dan Fitur
+Level Akses
+​
+Panggilan API
+​
+Status
+Tindakan
+​
+paid_marketing_messages
+The paid_marketing_messages permission allows an app to create, manage, and send paid marketing messages on Messenger and to view the performance of these marketing messages campaigns on behalf of the app user.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+threads_business_basic
+The threads_business_basic permission allows an app to fetch the Threads account ID that is connected to an Instagram account.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_business_manage_insights
+Izin Instagram_Business_Manage_insights memungkinkan aplikasi untuk mendapatkan insight dari metadata, postingan, foto, dan video akun profesional Instagram pengguna aplikasi; dan insight untuk metadata dan media profil publik akun profesional Instagram.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+pages_utility_messaging
+Izin pages_utility_messages memungkinkan aplikasi mengakses template pesan utilitas Halaman.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+manage_app_solution
+The manage_app_solution permission allows an app to get a list of apps that a user can manage, and make API calls on behalf of those apps.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_business_content_publish
+The instagram_business_content_publish permission allows an app to create organic feed photo and video posts on behalf of a business user.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_business_basic
+Dengan instagram_business_basic , aplikasi Anda dapat membaca info dan media profil akun Instagram Business.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+read_insights
+Dengan izin read_insights , aplikasi Anda dapat membaca data Insight untuk Halaman, aplikasi, dan domain web yang dimiliki seseorang.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+pages_manage_ads
+Dengan izin pages_manage_ads , aplikasi Anda dapat mengelola iklan yang terkait dengan Halaman.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+pages_read_user_content
+Dengan izin pages_read_user_content , aplikasi Anda dapat membaca konten yang dibuat oleh pengguna di Halaman, seperti postingan, komentar, dan peringkat oleh pengguna atau Halaman lain, dan menghapus komentar pengguna di postingan Halaman.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+pages_read_engagement
+Dengan izin pages_read_engagement , aplikasi Anda dapat membaca konten (postingan, foto, video, acara) yang diposting oleh Halaman, membaca data pengikut (termasuk nama, PSID), dan foto profil, serta membaca metadata dan insight lainnya tentang Halaman.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+pages_manage_cta
+Dengan izin pages_manage_cta , aplikasi Anda dapat menjalankan fungsi POST dan DELETE di endpoint yang digunakan untuk mengelola tombol ajakan bertindak di Halaman Facebook.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_manage_insights
+Dengan izin instagram_manage_insights , aplikasi Anda dapat memperoleh akses ke insight untuk akun Instagram yang ditautkan ke Halaman Facebook. Anda juga dapat menemukan dan membaca info profil dan media profil bisnis lainnya.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+pages_manage_instant_articles
+Dengan izin pages_manage_instant_articles , aplikasi Anda dapat mengelola Artikel Instan atas nama Halaman Facebook yang dikelola oleh orang yang menggunakan aplikasi Anda.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_content_publish
+Dengan izin instagram_content_publish , aplikasi Anda dapat membuat postingan foto dan video beranda organik atas nama pengguna bisnis.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+pages_manage_posts
+Dengan izin pages_manage_posts , aplikasi Anda dapat membuat, mengedit, dan menghapus postingan Halaman Anda.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+pages_manage_engagement
+Dengan izin pages_manage_engagement , aplikasi Anda dapat membuat, mengedit, dan menghapus komentar yang diposting di Halaman.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+leads_retrieval
+Dengan izin leads_retrieval , aplikasi Anda dapat mengambil dan membaca semua informasi yang dicatat oleh formulir iklan prospek yang terkait dengan iklan yang dibuat di Pengelola Iklan atau Marketing API.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+page_events
+Dengan izin page_events , aplikasi Anda dapat mencatat peristiwa atas nama Halaman Facebook yang dikelola oleh orang yang menggunakan aplikasi Anda dan mengirimkan peristiwa tersebut kepada Facebook untuk penargetan, pengoptimalan, dan pelaporan iklan.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+pages_show_list
+Dengan izin pages_show_list , aplikasi Anda dapat mengakses daftar Halaman yang dikelola seseorang.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+publish_video
+Dengan izin publish_video , aplikasi Anda dapat menerbitkan video siaran langsung ke linimasa, grup, acara, atau Halaman pengguna aplikasi.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+instagram_basic
+Dengan izin instagram_basic , aplikasi Anda dapat membaca info dan media profil akun Instagram.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+business_management
+Dengan izin business_management , aplikasi Anda dapat membaca dan menulis dengan Business Manager API.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+attribution_read
+Izin attribution_read memberi aplikasi Anda akses ke Attribution API guna memperoleh data laporan atribusi untuk lini bisnis yang Anda miliki atau telah diberi akses oleh pemilik atau pemilik lini bisnis lainnya.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+ads_read
+Dengan izin ads_read , aplikasi Anda dapat mengakses Ads Insights API guna memperoleh informasi laporan Iklan untuk Akun iklan yang Anda miliki maupun yang telah diberikan aksesnya oleh pemilik atau pemilik akun iklan lainnya melalui izin ini. Izin ini juga memberi aplikasi Anda akses ke Server-Side API untuk mengizinkan pengiklan mengirimkan peristiwa web dari servernya langsung ke Facebook.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
+Tidak ada Tinjauan Aplikasi yang diminta
+ads_management
+Dengan izin ads_management , aplikasi Anda dapat membaca dan mengelola Akun iklan yang dimiliki, atau telah diberi akses, oleh pemilik Akun iklan.
+…
+
+Deskripsi lengkap
+Persyaratan
+Standard access
+Akses standar
+Siap digunakan (0)
