@@ -1,0 +1,40 @@
+[project]
+name = "inti_analisis_engine"
+version = "0.1.0"
+description = "Engine lokal Python untuk sinkronisasi analitik multi-platform dan produksi konten Manim INTISATU"
+authors = [
+    { name = "INTISATU", email = "info@intisatu.com" }
+]
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+
+dependencies = [
+    "httpx>=0.27.0",
+    "pymongo>=4.8.0",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.7.0",
+    "apscheduler>=3.10.4",
+]
+
+[project.scripts]
+inti = "inti_tools.cli:main"
+
+[tool.poetry]
+packages = [{ include = "inti_engine" }, { include = "inti_tools" }]
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0.0"
+
+[tool.poetry.group.manim]
+optional = true
+
+[tool.poetry.group.manim.dependencies]
+manim = ">=0.18.0"
+
+[build-system]
+requires = ["poetry-core>=2.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
