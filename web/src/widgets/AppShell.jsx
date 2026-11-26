@@ -11,6 +11,7 @@ import { panggilApi } from "./useApi";
 const MENU_NAVIGASI = [
   { href: "/", label: "Dashboard" },
   { href: "/konten", label: "Katalog Konten" },
+  { href: "/vault", label: "Vault Video" },
   { href: "/komentar", label: "Inbox Komentar" },
   { href: "/audiens", label: "CRM Pembaca" },
   { href: "/produksi", label: "Antrean Manim" },

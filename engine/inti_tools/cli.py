@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from pathlib import Path
 import sys
 from typing import Sequence
 
@@ -12,6 +13,10 @@ from inti_engine.core.config import REPO_ROOT, muat_pengaturan
 from inti_engine.core.modules.connectors.instagram.connector import (
     InstagramApiError,
     InstagramConnector,
+)
+from inti_engine.core.modules.media_vault.downloader import (
+    arsipkan_daftar_url,
+    arsipkan_koleksi,
 )
 from inti_engine.core.modules.sync.import_exports import impor_arsip_exports
 from inti_engine.core.modules.sync.service import sinkron_kanal
@@ -117,9 +122,14 @@ def _perintah_cek_ig() -> int:
         konektor.tutup()
 
 
-def _perintah_sync(platform: str, limit: int, tanpa_komentar: bool) -> int:
-    """What: jalankan sinkronisasi platform target ke database MongoDB
-    Why: menarik data profil, media semua tipe, metrik, serta teks komentar asli"""
+def _perintah_sync(
+    platform: str,
+    limit: int,
+    tanpa_komentar: bool,
+    tanpa_arsip: bool = False,
+) -> int:
+    """What: jalankan sinkronisasi platform target ke database MongoDB dan arsipkan medianya ke vault lokal
+    Why: menjaga arsip lokal engine/arsip/vault/ selalu terisi penuh setiap kali engine dijalankan"""
     if platform != "instagram":
         print(
             f"Adapter platform '{platform}' belum diaktifkan; baru slot ekspansi di connectors/.",
@@ -148,6 +158,12 @@ def _perintah_sync(platform: str, limit: int, tanpa_komentar: bool) -> int:
             limit_konten=limit,
             dengan_komentar=not tanpa_komentar,
         )
+        if not tanpa_arsip:
+            ringkasan["arsip_vault"] = arsipkan_koleksi(
+                db,
+                platform=platform,
+                limit=0,
+            )
         print(json.dumps(ringkasan, indent=2, ensure_ascii=False))
         return 0
     except InstagramApiError as exc:
@@ -204,7 +220,110 @@ def _bangun_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Lewati penarikan detail teks komentar",
     )
+    sync_parser.add_argument(
+        "--tanpa-arsip",
+        action="store_true",
+        help="Lewati pengarsipan otomatis ke engine/arsip/vault/",
+    )
+
+    archive_parser = sub.add_parser(
+        "archive",
+        help="Unduh semua media video/gambar/carousel dan tautan lintas platform ke engine/arsip/vault/",
+    )
+    archive_parser.add_argument(
+        "--platform",
+        choices=("semua", "instagram", "facebook", "tiktok", "youtube"),
+        default="semua",
+        help="Platform target pengarsipan media (bawaan: semua)",
+    )
+    archive_parser.add_argument(
+        "--limit",
+        type=int,
+        default=0,
+        help="Jumlah maksimal konten terbaru yang diarsipkan (0 = semua tanpa batas)",
+    )
+    archive_parser.add_argument(
+        "--id",
+        dest="konten_id",
+        default=None,
+        help="Arsipkan satu konten tertentu berdasarkan konten_eksternal_id",
+    )
+    archive_parser.add_argument(
+        "--url",
+        dest="urls",
+        action="append",
+        default=[],
+        help="Unduh langsung tautan IG/TikTok/YouTube/FB atau media ke vault (boleh diulang)",
+    )
+    archive_parser.add_argument(
+        "--file",
+        dest="file_url",
+        default=None,
+        help="Berkas teks berisi daftar tautan lintas platform (satu URL per baris)",
+    )
+    archive_parser.add_argument(
+        "--jeda",
+        type=float,
+        default=1.5,
+        help="Jeda detik antar unduhan remote agar aman dari batas rate",
+    )
     return parser
+
+
+def _perintah_archive(
+    platform: str,
+    limit: int,
+    konten_id: str | None,
+    jeda: float,
+    urls: Sequence[str] = (),
+    file_url: str | None = None,
+) -> int:
+    """What: jalankan modul media_vault untuk mengunduh seluruh koleksi maupun daftar link lintas platform ke engine/arsip/vault
+    Why: membangun bank data media lokal yang utuh agar siap dipakai untuk analisis maupun cross-posting"""
+    daftar_url = [str(u).strip() for u in urls if str(u).strip()]
+    if file_url:
+        berkas = Path(file_url)
+        if not berkas.is_file():
+            print(f"Berkas daftar tautan tidak ditemukan: {berkas}", file=sys.stderr)
+            return 1
+        daftar_url.extend(
+            baris.strip()
+            for baris in berkas.read_text(encoding="utf-8").splitlines()
+            if baris.strip() and not baris.strip().startswith("#")
+        )
+
+    pengaturan = muat_pengaturan()
+    if not pengaturan.mongodb_uri and not daftar_url:
+        print("MONGODB_URI belum diisi di .env", file=sys.stderr)
+        return 1
+
+    klien = buat_klien_mongo(pengaturan.mongodb_uri) if pengaturan.mongodb_uri else None
+    try:
+        db = None
+        if klien is not None:
+            db = ambil_db(klien, pengaturan.mongodb_db_name)
+            pastikan_indeks(db)
+
+        if daftar_url:
+            hasil = arsipkan_daftar_url(
+                daftar_url,
+                db=db,
+                platform=None if platform == "semua" else platform,
+                jeda_detik=jeda,
+            )
+        else:
+            hasil = arsipkan_koleksi(
+                db,
+                platform=platform,
+                limit=limit,
+                konten_id=konten_id,
+                jeda_detik=jeda,
+            )
+        print(json.dumps(hasil, indent=2, ensure_ascii=False))
+        return 0
+    finally:
+        if klien is not None:
+            klien.close()
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -222,7 +341,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.perintah == "cek-ig":
         return _perintah_cek_ig()
     if args.perintah == "sync":
-        return _perintah_sync(args.platform, args.limit, args.tanpa_komentar)
+        return _perintah_sync(args.platform, args.limit, args.tanpa_komentar, args.tanpa_arsip)
+    if args.perintah == "archive":
+        return _perintah_archive(
+            args.platform,
+            args.limit,
+            args.konten_id,
+            args.jeda,
+            urls=args.urls,
+            file_url=args.file_url,
+        )
 
     parser.print_help()
     return 0

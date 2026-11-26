@@ -158,6 +158,7 @@ class InstagramConnector(PlatformConnector):
         params_dasar: dict[str, Any] = {
             "fields": (
                 "id,caption,media_type,media_product_type,media_url,thumbnail_url,"
+                "children{id,media_type,media_url,thumbnail_url},"
                 "permalink,timestamp,username,like_count,comments_count"
             ),
             "limit": min(max(limit, 1), 100),
