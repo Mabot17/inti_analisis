@@ -38,10 +38,13 @@ Dokumen ini menjelaskan langkah menyiapkan database MongoDB Atlas, environment v
    | `MONGODB_URI` | Connection string `mongodb+srv://...` ke cluster Atlas | Ya |
    | `MONGODB_DB_NAME` | `inti_analisis` (production) atau `inti_analisis_dev` (uji) | Ya |
    | `JWT_SECRET` | String acak minimal 32–64 karakter (buat via `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`) | Ya |
+   | `IG_APP_ID` | Instagram App ID (dari Meta -> Instagram API setup) untuk tombol OAuth | Disarankan |
+   | `IG_APP_SECRET` | Instagram App Secret untuk menukar kode OAuth menjadi token 60 hari | Disarankan |
+   | `IG_REDIRECT_URI` | Opsional, mis. `https://ruang.intisatu.com/auth/callback` (kosong = otomatis `<domain>/auth/callback`) | Opsional |
    | `IG_API_BASE_URL` | `https://graph.instagram.com` (atau `https://graph.facebook.com`) | Opsional |
    | `IG_API_VERSION` | `v22.0` | Opsional |
-   | `IG_USER_ID` | ID numerik akun IG Business/Creator | Opsional |
-   | `IG_ACCESS_TOKEN` | Token IG jangka panjang (untuk tombol *Balas ke IG* di `/komentar`) | Opsional |
+   | `IG_USER_ID` | ID numerik akun IG (terisi otomatis setelah login OAuth di `/kanal`) | Opsional |
+   | `IG_ACCESS_TOKEN` | Token cadangan manual (otomatis tersimpan di MongoDB `channel_secrets` jika lewat OAuth `/kanal`) | Opsional |
 
 5. Klik **Deploy** dan tunggu hingga status menjadi **Ready**.
 

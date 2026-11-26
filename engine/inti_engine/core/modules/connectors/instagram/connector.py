@@ -115,16 +115,13 @@ class InstagramConnector(PlatformConnector):
 
     def ambil_profil(self) -> AkunDTO:
         """What: ambil informasi profil akun Instagram Business/Creator
-        Why: mencatat data pengikut, jumlah postingan, dan handle akun ke database"""
-        data = self._get_json(
-            self.user_id,
-            {
-                "fields": (
-                    "id,username,account_type,media_count,"
-                    "followers_count,follows_count,name,biography,website"
-                )
-            },
+        Why: menyesuaikan daftar field antara graph.instagram.com dan graph.facebook.com agar bebas error field"""
+        fields = (
+            "id,username,media_count,followers_count,follows_count,name,biography,website"
         )
+        if "graph.instagram.com" in self.base_url:
+            fields = f"account_type,{fields}"
+        data = self._get_json(self.user_id, {"fields": fields})
         return peta_profil_ig(data)
 
     def ambil_insights_konten(
@@ -143,7 +140,9 @@ class InstagramConnector(PlatformConnector):
             try:
                 mentah = self._get_json(f"{media_id}/insights", {"metric": daftar_metrik})
                 return ekstrak_nilai_insights(mentah)
-            except InstagramApiError:
+            except InstagramApiError as exc:
+                if "permission" in str(exc).lower() or "(#10)" in str(exc):
+                    raise
                 continue
         return {}
 
@@ -155,8 +154,8 @@ class InstagramConnector(PlatformConnector):
         """What: ambil seluruh media (VIDEO, IMAGE, CAROUSEL_ALBUM) berpaginasi beserta insights-nya
         Why: memperbaiki batas skrip lama yang sebelumnya mengabaikan postingan IMAGE dan CAROUSEL_ALBUM"""
         terkumpul: list[dict[str, Any]] = []
-        url_berikut: str | None = None
-        params_awal: dict[str, Any] = {
+        cursor_after: str | None = None
+        params_dasar: dict[str, Any] = {
             "fields": (
                 "id,caption,media_type,media_product_type,media_url,thumbnail_url,"
                 "permalink,timestamp,username,like_count,comments_count"
@@ -165,23 +164,29 @@ class InstagramConnector(PlatformConnector):
         }
 
         while len(terkumpul) < limit:
-            if url_berikut:
-                halaman = self._get_json(url_berikut)
-            else:
-                halaman = self._get_json(f"{self.user_id}/media", params_awal)
+            params_req = dict(params_dasar)
+            if cursor_after:
+                params_req["after"] = cursor_after
+            halaman = self._get_json(f"{self.user_id}/media", params_req)
             entri = halaman.get("data") or []
             if not entri:
                 break
             terkumpul.extend(entri)
-            url_berikut = (halaman.get("paging") or {}).get("next")
-            if not url_berikut:
+            paging = halaman.get("paging") or {}
+            cursor_after = (paging.get("cursors") or {}).get("after") if paging.get("next") else None
+            if not cursor_after:
                 break
 
         hasil: list[KontenDTO] = []
+        izin_insights = dengan_insights
         for item in terkumpul[:limit]:
             insights: dict[str, Any] = {}
-            if dengan_insights and item.get("id"):
-                insights = self.ambil_insights_konten(str(item["id"]), item.get("media_type"))
+            if izin_insights and item.get("id"):
+                try:
+                    insights = self.ambil_insights_konten(str(item["id"]), item.get("media_type"))
+                except InstagramApiError:
+                    izin_insights = False
+                    insights = {}
             hasil.append(
                 peta_konten_ig(
                     item,
@@ -195,8 +200,8 @@ class InstagramConnector(PlatformConnector):
         """What: tarik seluruh komentar dan balasan (replies) untuk satu media IG berpaginasi
         Why: mengaktifkan inbox komentar asli (bukan sekadar angka comments_count)"""
         semua_komentar: list[KomentarDTO] = []
-        url_berikut: str | None = None
-        params_awal = {
+        cursor_after: str | None = None
+        params_dasar = {
             "fields": (
                 "id,text,username,timestamp,like_count,from,"
                 "replies{id,text,username,timestamp,like_count,from}"
@@ -205,17 +210,17 @@ class InstagramConnector(PlatformConnector):
         }
 
         while True:
-            halaman = (
-                self._get_json(url_berikut)
-                if url_berikut
-                else self._get_json(f"{konten_eksternal_id}/comments", params_awal)
-            )
+            params_req = dict(params_dasar)
+            if cursor_after:
+                params_req["after"] = cursor_after
+            halaman = self._get_json(f"{konten_eksternal_id}/comments", params_req)
             for item in halaman.get("data") or []:
                 semua_komentar.extend(
                     peta_komentar_ig(item, konten_eksternal_id=konten_eksternal_id)
                 )
-            url_berikut = (halaman.get("paging") or {}).get("next")
-            if not url_berikut:
+            paging = halaman.get("paging") or {}
+            cursor_after = (paging.get("cursors") or {}).get("after") if paging.get("next") else None
+            if not cursor_after:
                 break
 
         return semua_komentar
