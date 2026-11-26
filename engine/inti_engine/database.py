@@ -4,11 +4,15 @@ Why: menjaga pool koneksi hemat ala pas-crm dan memastikan sinkronisasi ulang ti
 from __future__ import annotations
 
 import re
+import time
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, Callable, TypeVar
 
 from pymongo import ASCENDING, DESCENDING, MongoClient, ReturnDocument
 from pymongo.database import Database
+from pymongo.errors import AutoReconnect
+
+T = TypeVar("T")
 
 from inti_engine.core.modules.connectors.base import AkunDTO, KomentarDTO, KontenDTO
 
@@ -27,16 +31,32 @@ def deteksi_risalah_kode(teks: str | None) -> str | None:
     return cocok.group(1) if cocok else None
 
 
+def _retry_mongo(fn: Callable[[], T], percobaan: int = 3) -> T:
+    """What: ulangi operasi MongoDB singkat bila terkena AutoReconnect/TLS reset sementara
+    Why: koneksi Atlas dari Windows sesekali memutus soket TLS saat jabat tangan awal"""
+    for idx in range(percobaan):
+        try:
+            return fn()
+        except AutoReconnect:
+            if idx == percobaan - 1:
+                raise
+            time.sleep(0.5 * (idx + 1))
+    raise RuntimeError("Tidak seharusnya tercapai")
+
+
 def buat_klien_mongo(uri: str) -> MongoClient:
     """What: buat koneksi MongoClient dengan pool kecil yang stabil untuk Atlas
-    Why: meniru config/db.js pas-crm (maxPoolSize=3) agar tidak memicu ECONNRESET"""
+    Why: meniru config/db.js pas-crm (maxPoolSize=3) tanpa menjaga soket idle agar tidak memicu ECONNRESET"""
     if not uri:
         raise ValueError("MONGODB_URI wajib diisi sebelum membuka koneksi database")
     return MongoClient(
         uri,
         maxPoolSize=3,
-        minPoolSize=1,
-        serverSelectionTimeoutMS=15000,
+        minPoolSize=0,
+        maxIdleTimeMS=45000,
+        connectTimeoutMS=20000,
+        socketTimeoutMS=30000,
+        serverSelectionTimeoutMS=20000,
     )
 
 
@@ -80,7 +100,7 @@ def pastikan_indeks(db: Database) -> dict[str, list[str]]:
         "konten_antreans",
         "update_db_history",
     )
-    ada = set(db.list_collection_names())
+    ada = set(_retry_mongo(db.list_collection_names))
     for nama in koleksi_wajib:
         if nama not in ada:
             db.create_collection(nama)
@@ -301,6 +321,12 @@ def upsert_konten_dan_snapshot(
     }
     if kode_terdeteksi and not (sudah and sudah.get("risalah_kode")):
         fields_set["risalah_kode"] = kode_terdeteksi
+    if konten.media_url:
+        fields_set["media_url"] = konten.media_url
+    if konten.thumbnail_url:
+        fields_set["thumbnail_url"] = konten.thumbnail_url
+    if konten.children_media:
+        fields_set["children_media"] = konten.children_media
 
     db["konten_posts"].update_one(
         kunci,
@@ -395,3 +421,20 @@ def upsert_komentar_dan_audiens(db: Database, komentar: KomentarDTO) -> None:
         update_audiens["$inc"] = {"total_komentar": 1}
 
     db["audiens"].update_one({"audiens_kunci": audiens_kunci}, update_audiens, upsert=True)
+
+
+def simpan_status_arsip_media(
+    db: Database,
+    platform: str,
+    konten_eksternal_id: str,
+    arsip_meta: dict[str, Any],
+) -> None:
+    """What: perbarui subdokumen arsip_media pada konten_posts setelah media diunduh ke vault lokal
+    Why: memisahkan penyimpanan biner lokal dari metadata ringan di MongoDB Atlas"""
+    sekarang = datetime.now(timezone.utc)
+    _retry_mongo(
+        lambda: db["konten_posts"].update_one(
+            {"platform": platform, "konten_eksternal_id": konten_eksternal_id},
+            {"$set": {"arsip_media": arsip_meta, "diperbarui_pada": sekarang}},
+        )
+    )

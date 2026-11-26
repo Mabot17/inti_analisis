@@ -17,6 +17,8 @@ ROOT_ENV_FILE = REPO_ROOT / ".env"
 
 OUTPUT_FOLDER = ENGINE_ROOT / "inti_outputs"
 LOG_FOLDER = ENGINE_ROOT / "inti_logs"
+ARSIP_FOLDER = ENGINE_ROOT / "arsip"
+VAULT_FOLDER = ARSIP_FOLDER / "vault"
 
 
 def _muat_env_tergabung(

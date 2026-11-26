@@ -140,6 +140,18 @@ def peta_konten_ig(
         if kunci in metrik and metrik[kunci] is not None:
             khusus_platform[kunci] = metrik[kunci]
 
+    children_raw = (item.get("children") or {}).get("data") or []
+    children_media = [
+        {
+            "id": str(c.get("id") or ""),
+            "media_type": str(c.get("media_type") or ""),
+            "media_url": str(c.get("media_url") or ""),
+            "thumbnail_url": str(c.get("thumbnail_url") or ""),
+        }
+        for c in children_raw
+        if c.get("media_url") or c.get("thumbnail_url")
+    ]
+
     return KontenDTO(
         platform="instagram",
         konten_eksternal_id=str(item.get("id") or ""),
@@ -159,6 +171,9 @@ def peta_konten_ig(
         saves=saves,
         total_interactions=total_interactions,
         watch_time_avg_sec=avg_watch_sec,
+        media_url=str(item.get("media_url") or ""),
+        thumbnail_url=str(item.get("thumbnail_url") or ""),
+        children_media=children_media,
         platform_metrics=khusus_platform,
     )
 

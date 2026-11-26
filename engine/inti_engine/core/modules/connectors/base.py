@@ -47,6 +47,9 @@ class KontenDTO:
     saves: int = 0
     total_interactions: int = 0
     watch_time_avg_sec: float = 0.0
+    media_url: str = ""
+    thumbnail_url: str = ""
+    children_media: list[dict[str, object]] = field(default_factory=list)
     platform_metrics: dict[str, object] = field(default_factory=dict)
 
 

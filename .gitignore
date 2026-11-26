@@ -19,6 +19,7 @@ htmlcov/
 # Output lokal & log engine
 engine/inti_outputs/
 engine/inti_logs/
+engine/arsip/vault/
 *.mp4
 *.mov
 *.srt
