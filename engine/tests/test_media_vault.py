@@ -14,6 +14,7 @@ from inti_engine.core.modules.media_vault.downloader import (
     arsipkan_koleksi,
     arsipkan_satu_konten,
     deteksi_platform_dari_url,
+    ekstrak_id_dari_url,
 )
 
 
@@ -175,6 +176,7 @@ def test_arsip_dari_url_lintas_platform(tmp_path: Path) -> None:
     assert deteksi_platform_dari_url("https://www.instagram.com/reels/DXesdsuEyyW/") == "instagram"
     assert deteksi_platform_dari_url("https://www.tiktok.com/@intisatu/video/123456") == "tiktok"
     assert deteksi_platform_dari_url("https://youtu.be/abcXYZ99") == "youtube"
+    assert ekstrak_id_dari_url("https://www.youtube.com/shorts/Re3JOgzxKQg") == "Re3JOgzxKQg"
 
     def palsu_yt(url: str, folder: Path) -> Path:
         tujuan = folder / "media.mp4"

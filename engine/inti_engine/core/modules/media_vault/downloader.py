@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,7 +44,7 @@ def ekstrak_id_dari_url(url: str) -> str:
     pola_list = (
         r"instagram\.com/(?:reels?|reel|p|tv)/([A-Za-z0-9_-]+)",
         r"youtu\.be/([A-Za-z0-9_-]+)",
-        r"youtube\.com/(?:shorts|watch\?v=|embed/)([A-Za-z0-9_-]+)",
+        r"youtube\.com/(?:shorts|embed)/([A-Za-z0-9_-]+)",
         r"[?&]v=([A-Za-z0-9_-]+)",
         r"tiktok\.com/.*/video/(\d+)",
         r"facebook\.com/.*/videos/(\d+)",
@@ -108,33 +109,93 @@ def unduh_berkas_http(
             client.close()
 
 
-def unduh_via_yt_dlp(permalink: str, folder_tujuan: Path, nama_dasar: str = "media") -> Path:
-    """What: unduh video Reels/Post memakai yt-dlp ketika media_url tidak disediakan oleh Graph API
-    Why: tetap bisa mengarsipkan video ber-musik milik akun sendiri secara lokal tanpa error"""
-    import yt_dlp
+def cari_ffmpeg_exe() -> str | None:
+    """What: temukan lokasi executable ffmpeg di PATH sistem atau paket Python imageio-ffmpeg
+    Why: YouTube Shorts/DASH memisahkan stream video dan audio sehingga yt-dlp butuh ffmpeg untuk muxing MP4"""
+    sistem = shutil.which("ffmpeg")
+    if sistem:
+        return sistem
+    try:
+        import imageio_ffmpeg
 
-    folder_tujuan.mkdir(parents=True, exist_ok=True)
-    pola_output = str(folder_tujuan / f"{nama_dasar}.%(ext)s")
+        jalur = imageio_ffmpeg.get_ffmpeg_exe()
+        if jalur and Path(jalur).is_file():
+            return jalur
+    except Exception:
+        return None
+    return None
+
+
+def _susun_opsi_yt_dlp(pola_output: str, ambil_thumb: bool = False) -> dict[str, Any]:
+    """What: rakit kamus konfigurasi yt-dlp lintas platform beserta lokasi ffmpeg dan runtime Node bila tersedia
+    Why: menyatukan pengaturan format bv*+ba/b sehingga YouTube, TikTok, FB, dan IG tidak gagal Requested format"""
+    ffmpeg_exe = cari_ffmpeg_exe()
     opsi: dict[str, Any] = {
-        "format": "best[ext=mp4]/best",
         "outtmpl": pola_output,
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
         "retries": 2,
     }
-    with yt_dlp.YoutubeDL(opsi) as ydl:
-        info = ydl.extract_info(permalink, download=True)
-        filename = Path(ydl.prepare_filename(info))
-        if filename.is_file():
-            return filename
+    if ambil_thumb:
+        opsi["writethumbnail"] = True
 
+    if ffmpeg_exe:
+        opsi["format"] = "bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b[ext=mp4]/b"
+        opsi["merge_output_format"] = "mp4"
+        opsi["ffmpeg_location"] = ffmpeg_exe
+    else:
+        opsi["format"] = "bv*+ba/b/best"
+
+    node_exe = shutil.which("node")
+    if node_exe:
+        opsi["js_runtimes"] = {"node": {"path": node_exe}}
+    return opsi
+
+
+def _jalankan_yt_dlp(
+    tautan: str,
+    folder_tujuan: Path,
+    nama_dasar: str = "media",
+    ambil_thumb: bool = False,
+) -> tuple[Path, dict[str, Any]]:
+    """What: unduh media beserta metadata lewat yt-dlp dan tentukan berkas hasil utama yang sudah termux
+    Why: menghapus duplikasi logika antara fallback IG dan pengunduh tautan lintas platform"""
+    import yt_dlp
+
+    folder_tujuan.mkdir(parents=True, exist_ok=True)
+    pola_output = str(folder_tujuan / f"{nama_dasar}.%(ext)s")
+    opsi = _susun_opsi_yt_dlp(pola_output, ambil_thumb=ambil_thumb)
+
+    with yt_dlp.YoutubeDL(opsi) as ydl:
+        info = ydl.extract_info(tautan, download=True) or {}
+        for ext_prioritas in (".mp4", ".mkv", ".mov", ".webm"):
+            calon_merged = folder_tujuan / f"{nama_dasar}{ext_prioritas}"
+            if calon_merged.is_file() and calon_merged.stat().st_size > 0:
+                return calon_merged, info
+        disiapkan = Path(ydl.prepare_filename(info))
+        if disiapkan.is_file() and disiapkan.stat().st_size > 0:
+            return disiapkan, info
+
+    urutan_ext = {".mp4": 0, ".mkv": 1, ".mov": 2, ".webm": 3, ".jpg": 4, ".png": 5, ".webp": 6}
     kandidat = sorted(
-        p for p in folder_tujuan.glob(f"{nama_dasar}.*") if not p.name.endswith(".part")
+        (
+            p
+            for p in folder_tujuan.glob(f"{nama_dasar}.*")
+            if p.is_file() and not p.name.endswith(".part") and p.suffix.lower() in urutan_ext
+        ),
+        key=lambda p: urutan_ext.get(p.suffix.lower(), 99),
     )
     if not kandidat:
-        raise RuntimeError(f"yt-dlp selesai tetapi berkas output tidak ditemukan untuk {permalink}")
-    return kandidat[0]
+        raise RuntimeError(f"yt-dlp selesai tetapi berkas output tidak ditemukan untuk {tautan}")
+    return kandidat[0], info
+
+
+def unduh_via_yt_dlp(permalink: str, folder_tujuan: Path, nama_dasar: str = "media") -> Path:
+    """What: unduh video Reels/Post memakai yt-dlp ketika media_url tidak disediakan oleh Graph API
+    Why: tetap bisa mengarsipkan video ber-musik milik akun sendiri secara lokal tanpa error"""
+    berkas, _ = _jalankan_yt_dlp(permalink, folder_tujuan, nama_dasar=nama_dasar, ambil_thumb=False)
+    return berkas
 
 
 def _tulis_meta_json(folder: Path, doc: dict[str, Any]) -> None:
@@ -388,32 +449,12 @@ def arsipkan_dari_url(
     elif yt_dlp_fn is not None:
         berkas_utama = yt_dlp_fn(tautan, folder)
     else:
-        import yt_dlp
-
-        opsi: dict[str, Any] = {
-            "format": "best[ext=mp4]/best",
-            "outtmpl": str(folder / "media.%(ext)s"),
-            "writethumbnail": True,
-            "quiet": True,
-            "no_warnings": True,
-            "noplaylist": True,
-            "retries": 2,
-        }
-        with yt_dlp.YoutubeDL(opsi) as ydl:
-            info = ydl.extract_info(tautan, download=True) or {}
-            meta_info = info
-            kandidat_file = Path(ydl.prepare_filename(info))
-            if kandidat_file.is_file():
-                berkas_utama = kandidat_file
-            else:
-                ditemukan = sorted(
-                    p
-                    for p in folder.glob("media.*")
-                    if p.is_file() and p.suffix.lower() in {".mp4", ".mov", ".webm", ".mkv", ".jpg", ".png", ".webp"}
-                )
-                if not ditemukan:
-                    raise RuntimeError(f"Berkas hasil unduhan yt-dlp tidak ditemukan untuk {tautan}")
-                berkas_utama = ditemukan[0]
+        berkas_utama, meta_info = _jalankan_yt_dlp(
+            tautan,
+            folder,
+            nama_dasar="media",
+            ambil_thumb=True,
+        )
 
     thumb_berkas = ""
     for kandidat_thumb in sorted(folder.glob("media.*")):
