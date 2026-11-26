@@ -51,12 +51,16 @@ async function konek() {
     throw new Error("MONGODB_URI belum diisi di .env");
   }
   const dbName = process.env.MONGODB_DB_NAME || "inti_analisis_dev";
-  await mongoose.connect(uri, {
-    dbName,
-    maxPoolSize: 3,
-    minPoolSize: 1,
-    serverSelectionTimeoutMS: 15000,
-  });
+  await denganUlang(
+    () =>
+      mongoose.connect(uri, {
+        dbName,
+        maxPoolSize: 3,
+        minPoolSize: 1,
+        serverSelectionTimeoutMS: 15000,
+      }),
+    3
+  );
   return {
     db: mongoose.connection.db,
     namaDb: mongoose.connection.name,

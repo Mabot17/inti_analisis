@@ -4,6 +4,7 @@ const MODELS = [
   require("../src/models/Counter").Counter,
   require("../src/models/User"),
   require("../src/models/ChannelAkun"),
+  require("../src/models/ChannelSecret"),
   require("../src/models/AkunSnapshot"),
   require("../src/models/KontenPost"),
   require("../src/models/KontenSnapshot"),

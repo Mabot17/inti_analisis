@@ -14,6 +14,7 @@ const MENU_NAVIGASI = [
   { href: "/komentar", label: "Inbox Komentar" },
   { href: "/audiens", label: "CRM Pembaca" },
   { href: "/produksi", label: "Antrean Manim" },
+  { href: "/kanal", label: "Koneksi Kanal" },
 ];
 
 /**
