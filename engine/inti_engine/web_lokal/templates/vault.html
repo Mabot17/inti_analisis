@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INTI Engine - Vault Arsip Lokal</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --kartu: #ffffff;
+      --garis: #e2e8f0;
+      --ink: #0f172a;
+      --ink-soft: #475569;
+      --primer: #2563eb;
+      --primer-gelap: #1d4ed8;
+      --sukses: #059669;
+      --waspada: #d97706;
+      --bahaya: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    header {
+      background: var(--kartu);
+      border-bottom: 1px solid var(--garis);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .wrap {
+      max-width: 1360px;
+      margin: 0 auto;
+    }
+    .hdr-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-soft);
+      margin: 0;
+    }
+    .pill-lokal {
+      background: #ecfdf5;
+      color: var(--sukses);
+      border: 1px solid #a7f3d0;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    main {
+      padding: 18px 20px 40px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .stat-card.primer { border-left: 4px solid var(--primer); }
+    .stat-card.sukses { border-left: 4px solid var(--sukses); }
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+    .stat-nilai {
+      margin-top: 6px;
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-ket {
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--ink-soft);
+      word-break: break-all;
+    }
+    .panel {
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .banner {
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .banner.sukses {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+    .banner.gagal {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 8px;
+    }
+    .form-unduh {
+      display: grid;
+      grid-template-columns: 1fr 180px auto;
+      gap: 8px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .form-grid, .form-unduh {
+        grid-template-columns: 1fr;
+      }
+    }
+    input[type="text"], input[type="url"], select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--garis);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 12px;
+    }
+    button, .btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--primer);
+      background: var(--primer);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+    }
+    button:hover, .btn:hover { background: var(--primer-gelap); }
+    .btn-netral {
+      background: #fff;
+      color: var(--ink);
+      border-color: var(--garis);
+    }
+    .btn-netral:hover { background: #f1f5f9; }
+    .grid-kartu {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 16px;
+    }
+    .kartu {
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .panggung {
+      position: relative;
+      background: #020617;
+      height: 310px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--garis);
+    }
+    .panggung video, .panggung img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+    .lencana-kiri {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      pointer-events: none;
+    }
+    .lencana-kanan {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      pointer-events: none;
+    }
+    .badge {
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .badge-plat { background: #eff6ff; color: var(--primer-gelap); border-color: #bfdbfe; }
+    .badge-fmt { background: #f8fafc; color: var(--ink-soft); border-color: var(--garis); }
+    .badge-risalah { background: var(--ink); color: #fff; }
+    .badge-ukuran { background: rgba(0, 0, 0, 0.78); color: #fff; font-variant-numeric: tabular-nums; }
+    .slide-nav {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .slide-btn {
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      border: none;
+      padding: 4px 9px;
+      font-size: 11px;
+      border-radius: 4px;
+    }
+    .isi {
+      padding: 12px 14px;
+    }
+    .meta-atas {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+    }
+    .caption {
+      font-size: 12px;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .caption.penuh {
+      display: block;
+    }
+    .toggle-cap {
+      background: none;
+      border: none;
+      color: var(--primer);
+      padding: 4px 0 0;
+      font-size: 11px;
+    }
+    .toggle-cap:hover { background: none; text-decoration: underline; }
+    .metrik-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--garis);
+      text-align: center;
+    }
+    .metrik-box {
+      background: var(--bg);
+      border-radius: 5px;
+      padding: 5px 4px;
+    }
+    .metrik-lbl { font-size: 10px; color: var(--ink-soft); }
+    .metrik-val { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .kaki {
+      background: var(--bg);
+      border-top: 1px solid var(--garis);
+      padding: 9px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+    .tautan { color: var(--primer); font-weight: 600; text-decoration: none; }
+    .tautan:hover { text-decoration: underline; }
+    .tautan-sekunder { color: var(--ink); font-weight: 600; text-decoration: none; margin-right: 10px; }
+    .tautan-sekunder:hover { color: var(--primer); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap hdr-row">
+      <div class="brand">
+        <div>
+          <h1 class="brand-title">INTI Engine - Vault Arsip Lokal</h1>
+          <p class="brand-sub">FastAPI + Jinja2 terisolasi khusus mesin lokal (tanpa Vercel / tanpa Next.js)</p>
+        </div>
+      </div>
+      <span class="pill-lokal">Disk Lokal Aktif</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% if pesan %}
+    <div class="banner {{ status_aksi if status_aksi in ['sukses', 'gagal'] else 'sukses' }}">
+      {{ pesan }}
+    </div>
+    {% endif %}
+
+    <section class="stats">
+      <div class="stat-card sukses">
+        <div class="stat-label">Arsip Ditampilkan</div>
+        <div class="stat-nilai">{{ ringkasan.total_cocok }}</div>
+        <div class="stat-ket">Konten siap putar dan cross-platform</div>
+      </div>
+      <div class="stat-card primer">
+        <div class="stat-label">Total Kapasitas Arsip</div>
+        <div class="stat-nilai">{{ ringkasan.total_ukuran_semua }}</div>
+        <div class="stat-ket">{{ ringkasan.vault_root }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Platform Tersedia</div>
+        <div class="stat-nilai">{{ ringkasan.daftar_platform | length }}</div>
+        <div class="stat-ket">{{ ringkasan.daftar_platform | join(', ') if ringkasan.daftar_platform else '-' }}</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div style="font-weight: 600; font-size: 12px; margin-bottom: 8px;">Unduh Tautan Langsung ke Arsip Lokal (IG / TikTok / YouTube / Facebook)</div>
+      <form class="form-unduh" action="/aksi/unduh-url" method="post">
+        <input type="url" name="url" placeholder="Tempel URL reel, video TikTok, YouTube Shorts, atau media langsung..." required />
+        <select name="platform">
+          <option value="semua">Deteksi Otomatis</option>
+          <option value="instagram">Instagram</option>
+          <option value="tiktok">TikTok</option>
+          <option value="youtube">YouTube</option>
+          <option value="facebook">Facebook</option>
+        </select>
+        <button type="submit">Unduh ke Vault</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <form class="form-grid" action="/" method="get">
+        <input type="text" name="q" value="{{ filter_q }}" placeholder="Cari caption, kode risalah (mis. 0034), atau ID..." />
+        <select name="platform">
+          <option value="semua" {% if filter_platform == 'semua' %}selected{% endif %}>Semua Platform</option>
+          {% for p in ringkasan.daftar_platform %}
+          <option value="{{ p }}" {% if filter_platform == p %}selected{% endif %}>{{ p | capitalize }}</option>
+          {% endfor %}
+        </select>
+        <select name="format_konten">
+          <option value="semua" {% if filter_format == 'semua' %}selected{% endif %}>Semua Format</option>
+          {% for f in ringkasan.daftar_format %}
+          <option value="{{ f }}" {% if filter_format == f %}selected{% endif %}>{{ f }}</option>
+          {% endfor %}
+        </select>
+        <select name="urut">
+          <option value="terbaru" {% if filter_urut == 'terbaru' %}selected{% endif %}>Urut: Terbit Terbaru</option>
+          <option value="views" {% if filter_urut == 'views' %}selected{% endif %}>Urut: Views Tertinggi</option>
+          <option value="likes" {% if filter_urut == 'likes' %}selected{% endif %}>Urut: Likes Tertinggi</option>
+          <option value="ukuran" {% if filter_urut == 'ukuran' %}selected{% endif %}>Urut: Ukuran Terbesar</option>
+        </select>
+        <div style="display: flex; gap: 6px;">
+          <button type="submit">Filter</button>
+          <a class="btn btn-netral" href="/">Reset</a>
+        </div>
+      </form>
+    </section>
+
+    {% if not items %}
+    <div class="panel" style="text-align: center; padding: 36px;">
+      <strong>Belum ada berkas arsip yang cocok.</strong>
+      <div style="color: var(--ink-soft); margin-top: 6px;">
+        Jalankan <code>poetry run inti archive</code> atau tempel tautan pada kotak unduhan di atas.
+      </div>
+    </div>
+    {% else %}
+    <section class="grid-kartu">
+      {% for item in items %}
+      <article class="kartu">
+        <div>
+          <div class="panggung">
+            {% if item.slide_urls and item.slide_urls | length > 1 %}
+              <img class="slide-img" data-slides='{{ item.slide_urls | tojson }}' data-idx="0" src="{{ item.slide_urls[0] }}" alt="Slide 1" />
+              <div class="slide-nav">
+                <button type="button" class="slide-btn" onclick="geserSlide(this, -1)">Sebelum</button>
+                <span class="badge badge-ukuran slide-label">Slide 1 / {{ item.slide_urls | length }}</span>
+                <button type="button" class="slide-btn" onclick="geserSlide(this, 1)">Berikut</button>
+              </div>
+            {% elif item.adalah_video and item.media_url %}
+              <video controls preload="metadata" playsinline {% if item.thumb_url %}poster="{{ item.thumb_url }}"{% endif %}>
+                <source src="{{ item.media_url }}" type="video/mp4" />
+              </video>
+            {% elif item.media_url %}
+              <img src="{{ item.media_url }}" alt="Arsip {{ item.konten_eksternal_id }}" />
+            {% elif item.thumb_url %}
+              <img src="{{ item.thumb_url }}" alt="Thumbnail {{ item.konten_eksternal_id }}" />
+            {% endif %}
+
+            <div class="lencana-kiri">
+              <span class="badge badge-plat">{{ item.platform }}</span>
+              <span class="badge badge-fmt">{{ item.konten_format }}</span>
+              {% if item.risalah_kode %}
+              <span class="badge badge-risalah">Risalah {{ item.risalah_kode }}</span>
+              {% endif %}
+            </div>
+            <div class="lencana-kanan">
+              <span class="badge badge-ukuran">{{ item.ukuran_label }}</span>
+            </div>
+          </div>
+
+          <div class="isi">
+            <div class="meta-atas">
+              <span>{{ item.konten_terbit_ringkas }}</span>
+              <span style="font-family: monospace;">{{ item.konten_eksternal_id }}</span>
+            </div>
+            <p class="caption">{{ item.caption }}</p>
+            {% if item.caption | length > 120 %}
+            <button type="button" class="toggle-cap" onclick="toggleCaption(this)">Lihat penuh</button>
+            {% endif %}
+
+            <div class="metrik-grid">
+              <div class="metrik-box">
+                <div class="metrik-lbl">Views</div>
+                <div class="metrik-val">{{ item.views }}</div>
+              </div>
+              <div class="metrik-box">
+                <div class="metrik-lbl">Likes</div>
+                <div class="metrik-val">{{ item.likes }}</div>
+              </div>
+              <div class="metrik-box">
+                <div class="metrik-lbl">Komentar</div>
+                <div class="metrik-val">{{ item.comments_count }}</div>
+              </div>
+              <div class="metrik-box">
+                <div class="metrik-lbl">Saves</div>
+                <div class="metrik-val">{{ item.saves }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kaki">
+          <span style="color: var(--ink-soft); font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 170px;">
+            {{ item.nama_folder }}
+          </span>
+          <div>
+            {% if item.media_url %}
+            <a class="tautan-sekunder" href="{{ item.media_url }}" download="{{ item.nama_folder }}_{{ item.nama_berkas_utama }}">Unduh</a>
+            {% endif %}
+            {% if item.konten_permalink %}
+            <a class="tautan" href="{{ item.konten_permalink }}" target="_blank" rel="noreferrer">Buka Link</a>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+    {% endif %}
+  </main>
+
+  <script>
+    function toggleCaption(btn) {
+      var p = btn.previousElementSibling;
+      p.classList.toggle("penuh");
+      btn.textContent = p.classList.contains("penuh") ? "Ringkas caption" : "Lihat penuh";
+    }
+    function geserSlide(btn, arah) {
+      var panggung = btn.closest(".panggung");
+      var img = panggung.querySelector(".slide-img");
+      var lbl = panggung.querySelector(".slide-label");
+      var daftar = JSON.parse(img.getAttribute("data-slides") || "[]");
+      if (!daftar.length) return;
+      var idx = parseInt(img.getAttribute("data-idx") || "0", 10);
+      idx = (idx + arah + daftar.length) % daftar.length;
+      img.setAttribute("data-idx", String(idx));
+      img.src = daftar[idx];
+      lbl.textContent = "Slide " + (idx + 1) + " / " + daftar.length;
+    }
+  </script>
+</body>
+</html>
