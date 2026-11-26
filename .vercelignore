@@ -1,0 +1,7 @@
+# Cegah kode engine Python dan berkas arsip terunggah jika CLI Vercel dipanggil dari root repo
+engine/
+kontrak_ubahan/
+exports/
+*.mp4
+*.mov
+*.srt

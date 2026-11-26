@@ -267,6 +267,22 @@ def _bangun_parser() -> argparse.ArgumentParser:
         default=1.5,
         help="Jeda detik antar unduhan remote agar aman dari batas rate",
     )
+
+    web_parser = sub.add_parser(
+        "web",
+        help="Jalankan antarmuka web lokal FastAPI + Jinja2 khusus engine (terisolasi dari Vercel/web/)",
+    )
+    web_parser.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help="Alamat bind server lokal (bawaan: 127.0.0.1)",
+    )
+    web_parser.add_argument(
+        "--port",
+        type=int,
+        default=8088,
+        help="Port HTTP web lokal engine (bawaan: 8088)",
+    )
     return parser
 
 
@@ -326,6 +342,17 @@ def _perintah_archive(
             klien.close()
 
 
+def _perintah_web(host: str, port: int) -> int:
+    """What: luncurkan server FastAPI + Jinja2 lokal khusus engine untuk memutar vault di browser PC
+    Why: memberi fokus penuh pengembangan engine tanpa bergantung pada Next.js ataupun deployment Vercel"""
+    import uvicorn
+    from inti_engine.web_lokal.app import buat_aplikasi_lokal
+
+    aplikasi = buat_aplikasi_lokal()
+    uvicorn.run(aplikasi, host=host, port=port, log_level="info")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """What: titik masuk utama skrip console `inti` yang terdaftar di pyproject.toml
     Why: mengarahkan sub-perintah pengguna ke handler masing-masing dengan exit code standar"""
@@ -351,6 +378,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             urls=args.urls,
             file_url=args.file_url,
         )
+    if args.perintah == "web":
+        return _perintah_web(args.host, args.port)
 
     parser.print_help()
     return 0
