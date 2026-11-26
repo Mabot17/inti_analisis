@@ -96,6 +96,23 @@ export async function ambilAksesInstagram(userIdOpsional = null) {
 }
 
 /**
+ * What: tentukan base URL Graph API yang tepat berdasarkan prefix token (EAA -> graph.facebook.com, IGAA -> graph.instagram.com)
+ * Why: mendukung kedua jenis token Meta tanpa gagal karena perbedaan host API
+ */
+function resolveGraphEndpoint(pathSegmen, token, userId = "") {
+  const pakaiFbGraph =
+    String(token || "").startsWith("EAA") ||
+    (process.env.IG_API_BASE_URL || "").includes("graph.facebook.com");
+  const bersih = pathSegmen.replace(/^\/+/, "");
+  if (pakaiFbGraph) {
+    const versi = (process.env.IG_API_VERSION || "v22.0").replace(/\//g, "");
+    const segmen = bersih.startsWith("me/") && userId ? `${userId}/${bersih.slice(3)}` : bersih === "me" && userId ? userId : bersih;
+    return `https://graph.facebook.com/${versi}/${segmen}`;
+  }
+  return `https://graph.instagram.com/${bersih}`;
+}
+
+/**
  * What: tukar OAuth authorization code menjadi short-lived lalu long-lived token (60 hari)
  * Why: mengikuti alur resmi Instagram API with Instagram Login (api.instagram.com + graph.instagram.com)
  */
@@ -162,8 +179,13 @@ export async function tukarKodeOAuthInstagram(code, redirectUri) {
 export async function simpanKoneksiInstagram(accessToken, userIdCadangan, expiresAt, scopes = []) {
   await connectDB();
 
+  const apakahFbGraph = String(accessToken || "").startsWith("EAA");
+  const fieldsProfil = apakahFbGraph
+    ? "id,username,name,followers_count,follows_count,media_count"
+    : "id,user_id,username,name,account_type,followers_count,follows_count,media_count";
+  const urlProfil = resolveGraphEndpoint("me", accessToken, userIdCadangan);
   const profilResp = await fetch(
-    `https://graph.instagram.com/me?fields=id,user_id,username,name,account_type,followers_count,follows_count,media_count&access_token=${encodeURIComponent(accessToken)}`
+    `${urlProfil}?fields=${fieldsProfil}&access_token=${encodeURIComponent(accessToken)}`
   );
   const profil = await profilResp.json().catch(() => ({}));
   if (!profilResp.ok || (!profil.id && !profil.user_id)) {
@@ -256,8 +278,9 @@ async function ambilInsightsMediaIg(mediaId, mediaType, token) {
       : ["reach,likes,comments,shares,saved,total_interactions", "views,reach,likes,comments,saved,shares"];
 
   for (const metrik of daftarKandidat) {
+    const urlIns = resolveGraphEndpoint(`${mediaId}/insights`, token);
     const resp = await fetch(
-      `https://graph.instagram.com/${mediaId}/insights?metric=${encodeURIComponent(metrik)}&access_token=${encodeURIComponent(token)}`
+      `${urlIns}?metric=${encodeURIComponent(metrik)}&access_token=${encodeURIComponent(token)}`
     );
     if (!resp.ok) continue;
     const json = await resp.json().catch(() => ({}));
@@ -291,8 +314,9 @@ export async function sinkronInstagramRingkas(limit = 20) {
     limit: String(Math.min(Math.max(limit, 1), 25)),
     access_token: token,
   });
+  const mediaUrl = resolveGraphEndpoint("me/media", token, eksternalAkunId);
   const mediaResp = await fetch(
-    `https://graph.instagram.com/me/media?${mediaParams.toString()}`
+    `${mediaUrl}?${mediaParams.toString()}`
   );
   const mediaJson = await mediaResp.json().catch(() => ({}));
   if (!mediaResp.ok) {
@@ -404,8 +428,9 @@ export async function sinkronInstagramRingkas(limit = 20) {
         limit: "50",
         access_token: token,
       });
+      const komUrl = resolveGraphEndpoint(`${item.id}/comments`, token);
       const komResp = await fetch(
-        `https://graph.instagram.com/${item.id}/comments?${komParams.toString()}`
+        `${komUrl}?${komParams.toString()}`
       );
       if (komResp.ok) {
         const komJson = await komResp.json().catch(() => ({}));
@@ -496,11 +521,7 @@ export async function balasKomentarInstagram(komentarEksternalId, pesan) {
   if (!akses?.token) {
     throw new Error("Instagram belum terhubung dan IG_ACCESS_TOKEN belum diset di server");
   }
-  const baseUrl = (process.env.IG_API_BASE_URL || "https://graph.instagram.com").replace(/\/$/, "");
-  const versi = (process.env.IG_API_VERSION || "v22.0").replace(/\//g, "");
-  const endpoint = baseUrl.includes("graph.facebook.com")
-    ? `${baseUrl}/${versi}/${komentarEksternalId}/replies`
-    : `${baseUrl}/${komentarEksternalId}/replies`;
+  const endpoint = resolveGraphEndpoint(`${komentarEksternalId}/replies`, akses.token);
 
   const body = new URLSearchParams({
     message: pesan,

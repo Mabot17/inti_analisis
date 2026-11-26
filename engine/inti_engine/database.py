@@ -238,7 +238,18 @@ def upsert_konten_dan_snapshot(
     kode_terdeteksi = risalah_kode or deteksi_risalah_kode(konten.konten_judul_caption)
     er_persen = hitung_engagement_rate(konten)
 
-    sudah = db["konten_posts"].find_one(kunci, {"_id": 1, "risalah_kode": 1})
+    sudah = db["konten_posts"].find_one(
+        kunci,
+        {
+            "_id": 1,
+            "risalah_kode": 1,
+            "views": 1,
+            "reach": 1,
+            "shares": 1,
+            "saves": 1,
+            "watch_time_avg_sec": 1,
+        },
+    )
     set_insert: dict[str, Any] = {
         "dibuat_pada": sekarang,
         "sumber_produksi": sumber_produksi or "manual",
@@ -246,21 +257,44 @@ def upsert_konten_dan_snapshot(
     if not sudah:
         set_insert["konten_id"] = next_sequence(db, "konten_posts")
 
+    punya_insights_baru = (
+        konten.views > 0
+        or konten.reach > 0
+        or konten.shares > 0
+        or konten.saves > 0
+        or konten.watch_time_avg_sec > 0
+    )
+    views_final = konten.views if (punya_insights_baru or not sudah) else int(sudah.get("views") or 0)
+    reach_final = konten.reach if (punya_insights_baru or not sudah) else int(sudah.get("reach") or 0)
+    shares_final = konten.shares if (punya_insights_baru or not sudah) else int(sudah.get("shares") or 0)
+    saves_final = konten.saves if (punya_insights_baru or not sudah) else int(sudah.get("saves") or 0)
+    watch_final = (
+        konten.watch_time_avg_sec
+        if (punya_insights_baru or not sudah)
+        else float(sudah.get("watch_time_avg_sec") or 0.0)
+    )
+    total_int_final = max(
+        konten.total_interactions,
+        konten.likes + konten.comments_count + shares_final + saves_final,
+    )
+    dasar_er = reach_final if reach_final > 0 else views_final
+    er_final = round((total_int_final / dasar_er) * 100.0, 2) if dasar_er > 0 else er_persen
+
     fields_set: dict[str, Any] = {
         "akun_eksternal_id": konten.akun_eksternal_id,
         "konten_format": konten.konten_format,
         "konten_judul_caption": konten.konten_judul_caption,
         "konten_permalink": konten.konten_permalink,
         "konten_terbit_pada": konten.konten_terbit_pada,
-        "views": konten.views,
-        "reach": konten.reach,
+        "views": views_final,
+        "reach": reach_final,
         "likes": konten.likes,
         "comments_count": konten.comments_count,
-        "shares": konten.shares,
-        "saves": konten.saves,
-        "total_interactions": konten.total_interactions,
-        "watch_time_avg_sec": konten.watch_time_avg_sec,
-        "engagement_rate": er_persen,
+        "shares": shares_final,
+        "saves": saves_final,
+        "total_interactions": total_int_final,
+        "watch_time_avg_sec": watch_final,
+        "engagement_rate": er_final,
         "platform_metrics": konten.platform_metrics,
         "terakhir_sync_pada": snapshot_diambil_pada,
         "diperbarui_pada": sekarang,

@@ -335,3 +335,106 @@ def test_impor_arsip_toleran_nilai_na(tmp_path: Path) -> None:
     assert hasil["konten_unik"] == 1
     assert db["konten_posts"].dokumen[0]["views"] == 0
     assert db["konten_posts"].dokumen[0]["likes"] == 2
+
+
+def test_graph_facebook_tanpa_insights_jaga_data_historis() -> None:
+    """What: verifikasi adapter graph.facebook.com melewati insights saat izin ditolak tanpa menimpa views lama dengan 0
+    Why: token EAAP tanpa instagram_manage_insights tetap harus menarik postingan dan komentar secara aman"""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        jalur = request.url.path
+        if jalur == "/v22.0/1784":
+            assert "account_type" not in (request.url.params.get("fields") or "")
+            return httpx.Response(
+                200,
+                json={"id": "1784", "username": "intisatu", "followers_count": 10, "media_count": 1},
+            )
+        if jalur == "/v22.0/1784/media":
+            return httpx.Response(
+                200,
+                json={
+                    "data": [
+                        {
+                            "id": "r_1",
+                            "caption": "INTI - 0001",
+                            "media_type": "VIDEO",
+                            "media_product_type": "REELS",
+                            "permalink": "https://instagram.com/reel/1",
+                            "timestamp": "2025-09-15T14:00:00+0000",
+                            "like_count": 9,
+                            "comments_count": 0,
+                        }
+                    ]
+                },
+            )
+        if jalur == "/v22.0/r_1/insights":
+            return httpx.Response(
+                400,
+                json={"error": {"message": "(#10) Application does not have permission for this action"}},
+            )
+        return httpx.Response(404)
+
+    db = _FakeDatabase()
+    db["konten_posts"].dokumen.append(
+        {
+            "platform": "instagram",
+            "konten_eksternal_id": "r_1",
+            "konten_id": 1,
+            "views": 140,
+            "reach": 120,
+            "saves": 3,
+            "shares": 1,
+            "watch_time_avg_sec": 5.5,
+        }
+    )
+
+    konektor = InstagramConnector(
+        access_token="EAAP_TEST",
+        user_id="1784",
+        base_url="https://graph.facebook.com",
+        api_version="v22.0",
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    hasil = sinkron_kanal(db, konektor)
+
+    assert hasil["konten_tersinkron"] == 1
+    post = db["konten_posts"].dokumen[0]
+    assert post["likes"] == 9
+    assert post["views"] == 140
+    assert post["saves"] == 3
+
+
+def test_paginasi_cursor_after_media() -> None:
+    """What: pastikan ambil_daftar_konten mengikuti cursor paging.cursors.after antar halaman
+    Why: URL paging.next Graph API kadang berpindah versi dan ditolak (403) sehingga cursor after jauh lebih stabil"""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        after = request.url.params.get("after")
+        if request.url.path == "/v22.0/1784/media":
+            if not after:
+                return httpx.Response(
+                    200,
+                    json={
+                        "data": [{"id": "m1", "media_type": "IMAGE", "timestamp": "2026-01-01T00:00:00+0000"}],
+                        "paging": {"cursors": {"after": "CUR_2"}, "next": "https://graph.facebook.com/v23.0/should_not_call"},
+                    },
+                )
+            if after == "CUR_2":
+                return httpx.Response(
+                    200,
+                    json={
+                        "data": [{"id": "m2", "media_type": "VIDEO", "timestamp": "2026-01-02T00:00:00+0000"}],
+                        "paging": {},
+                    },
+                )
+        return httpx.Response(404)
+
+    kon = InstagramConnector(
+        access_token="EAA_TEST",
+        user_id="1784",
+        base_url="https://graph.facebook.com",
+        api_version="v22.0",
+        http_client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    hasil = kon.ambil_daftar_konten(limit=10, dengan_insights=False)
+    assert [m.konten_eksternal_id for m in hasil] == ["m1", "m2"]
