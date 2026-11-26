@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* What: gaya dasar datar tanpa gradasi mengikuti tema pas-crm */
+body {
+  background-color: #F5F7FA;
+  color: #0F172A;
+}
+
+.angka {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
