@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/widgets/AppShell";
+import { useGlobalLoading } from "@/widgets/LoadingProvider";
 import { PlatformBadge, StatusBadge } from "@/widgets/StatusBadge";
 import { panggilApi } from "@/widgets/useApi";
 import {
@@ -27,43 +28,48 @@ export default function HalamanKonten() {
   const [editKunci, setEditKunci] = useState(null);
   const [inputRisalah, setInputRisalah] = useState("");
   const [inputSumber, setInputSumber] = useState("manual");
+  const { denganLoading } = useGlobalLoading();
 
   const muatKonten = useCallback(async () => {
-    setMemuat(true);
-    const qs = new URLSearchParams({
-      platform,
-      format,
-      risalah,
-      q,
-      urut,
-      page: String(page),
-      limit: "20",
+    await denganLoading("Memuat katalog konten...", async () => {
+      setMemuat(true);
+      const qs = new URLSearchParams({
+        platform,
+        format,
+        risalah,
+        q,
+        urut,
+        page: String(page),
+        limit: "20",
+      });
+      const res = await panggilApi(`/api/konten?${qs.toString()}`);
+      if (res.ok && res.data) {
+        setData(res.data);
+      }
+      setMemuat(false);
     });
-    const res = await panggilApi(`/api/konten?${qs.toString()}`);
-    if (res.ok && res.data) {
-      setData(res.data);
-    }
-    setMemuat(false);
-  }, [platform, format, risalah, q, urut, page]);
+  }, [platform, format, risalah, q, urut, page, denganLoading]);
 
   useEffect(() => {
     muatKonten();
   }, [muatKonten]);
 
   async function simpanTautan(item) {
-    const res = await panggilApi("/api/konten", {
-      method: "PATCH",
-      body: JSON.stringify({
-        platform: item.platform,
-        konten_eksternal_id: item.konten_eksternal_id,
-        risalah_kode: inputRisalah || null,
-        sumber_produksi: inputSumber,
-      }),
+    await denganLoading("Menyimpan tautan risalah...", async () => {
+      const res = await panggilApi("/api/konten", {
+        method: "PATCH",
+        body: JSON.stringify({
+          platform: item.platform,
+          konten_eksternal_id: item.konten_eksternal_id,
+          risalah_kode: inputRisalah || null,
+          sumber_produksi: inputSumber,
+        }),
+      });
+      if (res.ok) {
+        setEditKunci(null);
+        await muatKonten();
+      }
     });
-    if (res.ok) {
-      setEditKunci(null);
-      muatKonten();
-    }
   }
 
   const totalHalaman = Math.max(Math.ceil((data.total || 0) / (data.limit || 20)), 1);

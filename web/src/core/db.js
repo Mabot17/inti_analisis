@@ -20,18 +20,28 @@ async function connectDB() {
 
   const dbName = process.env.MONGODB_DB_NAME || "inti_analisis_dev";
   if (!cached.promise) {
-    cached.promise = mongoose
-      .connect(uri, {
-        dbName,
-        maxPoolSize: 3,
-        minPoolSize: 1,
-        serverSelectionTimeoutMS: 15000,
-      })
-      .then((m) => m)
-      .catch((err) => {
-        cached.promise = null;
-        throw err;
-      });
+    cached.promise = (async () => {
+      let galatTerakhir;
+      for (let i = 1; i <= 3; i += 1) {
+        try {
+          return await mongoose.connect(uri, {
+            dbName,
+            maxPoolSize: 3,
+            minPoolSize: 1,
+            serverSelectionTimeoutMS: 15000,
+          });
+        } catch (err) {
+          galatTerakhir = err;
+          if (i < 3) {
+            await new Promise((r) => setTimeout(r, 400 * i));
+          }
+        }
+      }
+      throw galatTerakhir;
+    })().catch((err) => {
+      cached.promise = null;
+      throw err;
+    });
   }
 
   cached.conn = await cached.promise;

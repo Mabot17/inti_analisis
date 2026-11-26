@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { DAFTAR_PLATFORM } from "@/core/constants";
 import { LogoInti } from "./LogoInti";
+import { useGlobalLoading } from "./LoadingProvider";
 import { panggilApi } from "./useApi";
 
 const MENU_NAVIGASI = [
@@ -23,10 +24,13 @@ export function AppShell({ judul, platform = "semua", onChangePlatform = null, c
   const pathname = usePathname();
   const router = useRouter();
   const [drawerBuka, setDrawerBuka] = useState(false);
+  const { mulaiNavigasi, denganLoading } = useGlobalLoading();
 
   async function tanganiLogout() {
-    await panggilApi("/api/auth/logout", { method: "POST" });
-    router.push("/login");
+    await denganLoading("Menutup sesi...", async () => {
+      await panggilApi("/api/auth/logout", { method: "POST" });
+      router.push("/login");
+    });
   }
 
   return (
@@ -59,7 +63,10 @@ export function AppShell({ judul, platform = "semua", onChangePlatform = null, c
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setDrawerBuka(false)}
+                onClick={() => {
+                  setDrawerBuka(false);
+                  if (!aktif) mulaiNavigasi(`Membuka ${item.label}...`);
+                }}
                 className={`block px-3 py-2 rounded text-sm font-medium transition-colors ${
                   aktif
                     ? "bg-primer-muda text-primer-gelap border border-primer/20"

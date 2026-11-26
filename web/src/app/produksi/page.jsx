@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/widgets/AppShell";
+import { useGlobalLoading } from "@/widgets/LoadingProvider";
 import { PlatformBadge, StatusBadge } from "@/widgets/StatusBadge";
 import { panggilApi } from "@/widgets/useApi";
 import { TAHAP_ANTREAN } from "@/core/constants";
@@ -19,15 +20,18 @@ export default function HalamanProduksi() {
   const [rasio, setRasio] = useState("9:16");
   const [scene, setScene] = useState("kutipan_resonansi");
   const [target, setTarget] = useState(["instagram", "tiktok", "youtube"]);
+  const { denganLoading } = useGlobalLoading();
 
   const muatAntrean = useCallback(async () => {
-    setMemuat(true);
-    const res = await panggilApi("/api/produksi");
-    if (res.ok && res.data) {
-      setItems(res.data.items || []);
-    }
-    setMemuat(false);
-  }, []);
+    await denganLoading("Memuat papan antrean Manim...", async () => {
+      setMemuat(true);
+      const res = await panggilApi("/api/produksi");
+      if (res.ok && res.data) {
+        setItems(res.data.items || []);
+      }
+      setMemuat(false);
+    });
+  }, [denganLoading]);
 
   useEffect(() => {
     muatAntrean();
@@ -41,33 +45,37 @@ export default function HalamanProduksi() {
 
   async function buatKartu(e) {
     e.preventDefault();
-    const res = await panggilApi("/api/produksi", {
-      method: "POST",
-      body: JSON.stringify({
-        antrean_judul: judul,
-        risalah_kode: risalahKode || null,
-        skrip_hook: hook,
-        rasio,
-        manim_scene: scene,
-        target_platforms: target.length > 0 ? target : ["instagram"],
-      }),
+    await denganLoading("Menambah kartu ke antrean Manim...", async () => {
+      const res = await panggilApi("/api/produksi", {
+        method: "POST",
+        body: JSON.stringify({
+          antrean_judul: judul,
+          risalah_kode: risalahKode || null,
+          skrip_hook: hook,
+          rasio,
+          manim_scene: scene,
+          target_platforms: target.length > 0 ? target : ["instagram"],
+        }),
+      });
+      if (res.ok) {
+        setJudul("");
+        setRisalahKode("");
+        setHook("");
+        await muatAntrean();
+      }
     });
-    if (res.ok) {
-      setJudul("");
-      setRisalahKode("");
-      setHook("");
-      muatAntrean();
-    }
   }
 
   async function pindahTahap(kode, statusBaru) {
-    const res = await panggilApi("/api/produksi", {
-      method: "PATCH",
-      body: JSON.stringify({ antrean_kode: kode, antrean_status: statusBaru }),
+    await denganLoading("Memindahkan tahap Kanban...", async () => {
+      const res = await panggilApi("/api/produksi", {
+        method: "PATCH",
+        body: JSON.stringify({ antrean_kode: kode, antrean_status: statusBaru }),
+      });
+      if (res.ok) {
+        await muatAntrean();
+      }
     });
-    if (res.ok) {
-      muatAntrean();
-    }
   }
 
   return (

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/widgets/AppShell";
+import { useGlobalLoading } from "@/widgets/LoadingProvider";
 import { PlatformBadge, StatusBadge } from "@/widgets/StatusBadge";
 import { panggilApi } from "@/widgets/useApi";
 import { STATUS_KOMENTAR } from "@/core/constants";
@@ -20,43 +21,48 @@ export default function HalamanKomentar() {
   const [memuat, setMemuat] = useState(true);
   const [balasanDraft, setBalasanDraft] = useState({});
   const [pesanInfo, setPesanInfo] = useState("");
+  const { denganLoading } = useGlobalLoading();
 
   const muatKomentar = useCallback(async () => {
-    setMemuat(true);
-    const qs = new URLSearchParams({ platform, status });
-    const res = await panggilApi(`/api/komentar?${qs.toString()}`);
-    if (res.ok && res.data) {
-      setItems(res.data.items || []);
-    }
-    setMemuat(false);
-  }, [platform, status]);
+    await denganLoading("Memuat inbox komentar...", async () => {
+      setMemuat(true);
+      const qs = new URLSearchParams({ platform, status });
+      const res = await panggilApi(`/api/komentar?${qs.toString()}`);
+      if (res.ok && res.data) {
+        setItems(res.data.items || []);
+      }
+      setMemuat(false);
+    });
+  }, [platform, status, denganLoading]);
 
   useEffect(() => {
     muatKomentar();
   }, [muatKomentar]);
 
   async function prosesAksi(komentar, payloadTambahan) {
-    setPesanInfo("");
-    const res = await panggilApi("/api/komentar", {
-      method: "PATCH",
-      body: JSON.stringify({
-        platform: komentar.platform,
-        komentar_eksternal_id: komentar.komentar_eksternal_id,
-        ...payloadTambahan,
-      }),
+    await denganLoading("Memproses komentar...", async () => {
+      setPesanInfo("");
+      const res = await panggilApi("/api/komentar", {
+        method: "PATCH",
+        body: JSON.stringify({
+          platform: komentar.platform,
+          komentar_eksternal_id: komentar.komentar_eksternal_id,
+          ...payloadTambahan,
+        }),
+      });
+      if (!res.ok) {
+        setPesanInfo(res.message);
+        return;
+      }
+      if (res.data?.antrean_baru) {
+        setPesanInfo(
+          `Berhasil diangkat ke Antrean Manim: ${res.data.antrean_baru.antrean_kode}`
+        );
+      } else {
+        setPesanInfo(res.message);
+      }
+      await muatKomentar();
     });
-    if (!res.ok) {
-      setPesanInfo(res.message);
-      return;
-    }
-    if (res.data?.antrean_baru) {
-      setPesanInfo(
-        `Berhasil diangkat ke Antrean Manim: ${res.data.antrean_baru.antrean_kode}`
-      );
-    } else {
-      setPesanInfo(res.message);
-    }
-    muatKomentar();
   }
 
   return (

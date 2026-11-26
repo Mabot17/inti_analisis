@@ -6,7 +6,7 @@ Arsitektur lengkap dan keputusan teknis terdokumentasi di [`kontrak_ubahan/001-i
 
 ## Struktur Utama
 
-- `web/` *(Fase 3)*: Aplikasi Next.js Fullstack + MongoDB untuk deploy Vercel (dashboard KPI, katalog konten lintas platform, inbox komentar & balas komentar, audiens CRM, Kanban produksi).
+- `web/`: Aplikasi Next.js Fullstack + MongoDB untuk deploy Vercel (dashboard KPI, katalog konten lintas platform, inbox komentar & balas komentar, audiens CRM, Kanban produksi). Panduan upload lengkap ada di [`web/DEPLOY_VERCEL.md`](web/DEPLOY_VERCEL.md).
 - `engine/`: Engine Python lokal memakai Poetry (mengadopsi struktur FastFlow `splitbill_backend`) untuk sinkronisasi IG/FB/TikTok/YouTube, job terjadwal (`APScheduler`), analisis korpus INTI, dan render animasi **Manim**.
 - `exports/` & `arsip/`: Arsip snapshot ekspor historis (Agustus–September 2025) dan catatan riset konten terdahulu.
 - `kontrak_ubahan/`: Dokumen kontrak desain sebelum implementasi tiap fase besar.

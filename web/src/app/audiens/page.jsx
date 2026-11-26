@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/widgets/AppShell";
+import { useGlobalLoading } from "@/widgets/LoadingProvider";
 import { PlatformBadge } from "@/widgets/StatusBadge";
 import { panggilApi } from "@/widgets/useApi";
 import { formatAngka, formatTanggalWib } from "@/core/app_formatter";
@@ -16,29 +17,34 @@ export default function HalamanAudiens() {
   const [memuat, setMemuat] = useState(true);
   const [editKunci, setEditKunci] = useState(null);
   const [catatan, setCatatan] = useState("");
+  const { denganLoading } = useGlobalLoading();
 
   const muatAudiens = useCallback(async () => {
-    setMemuat(true);
-    const res = await panggilApi(`/api/audiens?platform=${encodeURIComponent(platform)}`);
-    if (res.ok && res.data) {
-      setItems(res.data.items || []);
-    }
-    setMemuat(false);
-  }, [platform]);
+    await denganLoading("Memuat data pembaca...", async () => {
+      setMemuat(true);
+      const res = await panggilApi(`/api/audiens?platform=${encodeURIComponent(platform)}`);
+      if (res.ok && res.data) {
+        setItems(res.data.items || []);
+      }
+      setMemuat(false);
+    });
+  }, [platform, denganLoading]);
 
   useEffect(() => {
     muatAudiens();
   }, [muatAudiens]);
 
   async function simpanCatatan(kunci) {
-    const res = await panggilApi("/api/audiens", {
-      method: "PATCH",
-      body: JSON.stringify({ audiens_kunci: kunci, catatan }),
+    await denganLoading("Menyimpan catatan pembaca...", async () => {
+      const res = await panggilApi("/api/audiens", {
+        method: "PATCH",
+        body: JSON.stringify({ audiens_kunci: kunci, catatan }),
+      });
+      if (res.ok) {
+        setEditKunci(null);
+        await muatAudiens();
+      }
     });
-    if (res.ok) {
-      setEditKunci(null);
-      muatAudiens();
-    }
   }
 
   return (

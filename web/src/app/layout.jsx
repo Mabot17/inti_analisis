@@ -1,4 +1,5 @@
 import { Inter, IBM_Plex_Mono } from "next/font/google";
+import { LoadingProvider } from "@/widgets/LoadingProvider";
 import "./globals.css";
 
 const inter = Inter({
@@ -32,7 +33,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="id" className={`${inter.variable} ${ibmPlexMono.variable}`}>
-      <body className="font-body antialiased bg-kertas text-ink min-h-screen">{children}</body>
+      <body className="font-body antialiased bg-kertas text-ink min-h-screen">
+        <LoadingProvider>{children}</LoadingProvider>
+      </body>
     </html>
   );
 }

@@ -12,7 +12,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { AppShell } from "@/widgets/AppShell";
-import { GlobalLoading } from "@/widgets/GlobalLoading";
+import { useGlobalLoading } from "@/widgets/LoadingProvider";
 import { StatCard } from "@/widgets/StatCard";
 import { PlatformBadge, StatusBadge } from "@/widgets/StatusBadge";
 import { panggilApi } from "@/widgets/useApi";
@@ -33,26 +33,33 @@ export default function HalamanDashboard() {
   const [data, setData] = useState(null);
   const [memuat, setMemuat] = useState(true);
   const [galat, setGalat] = useState("");
+  const { mulaiLoading } = useGlobalLoading();
 
   useEffect(() => {
     let aktif = true;
+    const tutup = mulaiLoading("Memuat ringkasan analitik INTISATU...");
     async function muat() {
       setMemuat(true);
-      const res = await panggilApi(`/api/dashboard?platform=${encodeURIComponent(platform)}`);
-      if (!aktif) return;
-      if (!res.ok) {
-        setGalat(res.message);
-      } else {
-        setGalat("");
-        setData(res.data);
+      try {
+        const res = await panggilApi(`/api/dashboard?platform=${encodeURIComponent(platform)}`);
+        if (!aktif) return;
+        if (!res.ok) {
+          setGalat(res.message);
+        } else {
+          setGalat("");
+          setData(res.data);
+        }
+        setMemuat(false);
+      } finally {
+        tutup();
       }
-      setMemuat(false);
     }
     muat();
     return () => {
       aktif = false;
+      tutup();
     };
-  }, [platform]);
+  }, [platform, mulaiLoading]);
 
   const r = data?.ringkasan || {};
   const grafikData = (data?.tren_terbaru || []).map((item, idx) => ({
@@ -73,7 +80,9 @@ export default function HalamanDashboard() {
       ) : null}
 
       {memuat && !data ? (
-        <GlobalLoading pesan="Memuat ringkasan analitik INTISATU..." />
+        <div className="py-12 text-center text-xs text-ink-soft">
+          Menyiapkan data ringkasan...
+        </div>
       ) : null}
 
       {data ? (

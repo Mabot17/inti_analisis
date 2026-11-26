@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogoInti } from "@/widgets/LogoInti";
+import { useGlobalLoading } from "@/widgets/LoadingProvider";
 import { panggilApi } from "@/widgets/useApi";
 
 /**
@@ -15,21 +16,25 @@ export default function HalamanLogin() {
   const [password, setPassword] = useState("");
   const [memuat, setMemuat] = useState(false);
   const [galat, setGalat] = useState("");
+  const { mulaiLoading } = useGlobalLoading();
 
   async function kirimLogin(e) {
     e.preventDefault();
     setGalat("");
     setMemuat(true);
+    const tutup = mulaiLoading("Memverifikasi sesi admin...");
     const res = await panggilApi("/api/auth/login", {
       method: "POST",
       body: JSON.stringify({ username, password }),
     });
     setMemuat(false);
     if (!res.ok) {
+      tutup();
       setGalat(res.message);
       return;
     }
     router.push("/");
+    setTimeout(tutup, 1500);
   }
 
   return (
