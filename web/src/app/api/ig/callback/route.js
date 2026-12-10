@@ -16,6 +16,18 @@ export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const errorParam = searchParams.get("error");
   const errorDesc = searchParams.get("error_description") || searchParams.get("error_reason");
+  const stateAwal = searchParams.get("state") || "";
+
+  // Bridge OAuth Facebook/Instagram untuk INTI Mesin lokal (http://127.0.0.1:8088)
+  // agar dapat memakai Redirect URI HTTPS resmi yang divalidasi Meta
+  if (stateAwal.startsWith("fb_lokal:")) {
+    const lokalUrl = new URL("http://127.0.0.1:8088/api/konektor/facebook/oauth/callback");
+    for (const k of ["code", "state", "error", "error_description", "error_reason"]) {
+      const val = searchParams.get(k);
+      if (val) lokalUrl.searchParams.set(k, val);
+    }
+    return NextResponse.redirect(lokalUrl.toString());
+  }
 
   const buatRedirect = (status, pesan = "") => {
     const tujuan = new URL("/kanal", request.url);
