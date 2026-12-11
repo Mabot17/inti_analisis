@@ -20,8 +20,11 @@ export async function GET(request) {
 
   // Bridge OAuth Facebook/Instagram untuk INTI Mesin lokal (http://127.0.0.1:8088)
   // agar dapat memakai Redirect URI HTTPS resmi yang divalidasi Meta
-  if (stateAwal.startsWith("fb_lokal:")) {
-    const lokalUrl = new URL("http://127.0.0.1:8088/api/konektor/facebook/oauth/callback");
+  if (stateAwal.startsWith("fb_lokal:") || stateAwal.startsWith("ig_lokal:")) {
+    const targetPath = stateAwal.startsWith("ig_lokal:")
+      ? "/api/konektor/instagram/oauth/callback"
+      : "/api/konektor/facebook/oauth/callback";
+    const lokalUrl = new URL(`http://127.0.0.1:8088${targetPath}`);
     for (const k of ["code", "state", "error", "error_description", "error_reason"]) {
       const val = searchParams.get(k);
       if (val) lokalUrl.searchParams.set(k, val);
